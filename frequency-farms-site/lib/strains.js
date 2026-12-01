@@ -245,6 +245,24 @@ export const STRAINS = [
     story: "Sweet fruit and creamy notes carry a subtle gas finish in this layered profile.",
     grad: ["#C6F24A", "#5EE04A", "#1FD6A0", "#2E8AF0", "#7A2BE0"],
   },
+  // Added Nov 30 2026 so the printed QR codes resolve. Only the name and
+  // bag colors are confirmed so far: fill in type, state, genetics,
+  // flavor, aroma and effects from the master strain list when ready.
+  {
+    slug: "sr77",
+    name: "SR77",
+    grad: ["#1FB6E8", "#2E7BF0", "#2E4BF0", "#5A4BE0"],
+  },
+  {
+    slug: "gee41",
+    name: "GEE41",
+    grad: ["#B23BF0", "#7A3BF0", "#5A4BE0", "#3B8AE0"],
+  },
+  {
+    slug: "rs11",
+    name: "RS11",
+    grad: ["#2E8AF0", "#3B4BF0", "#6A3BE0", "#A03BE0"],
+  },
 ];
 
 export const SITE_URL = "https://frequencyfarmsfl.com";

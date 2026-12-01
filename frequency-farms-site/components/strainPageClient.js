@@ -13,14 +13,16 @@ const STATES={
 };
 function hx(h){h=h.replace('#','');return [0,2,4].map(i=>parseInt(h.substr(i,2),16));}
 function gradAt(g,t){const n=g.length-1,x=Math.min(n,Math.max(0,t*n)),i=Math.min(n-1,Math.floor(x)),f=x-i,a=hx(g[i]),b=hx(g[i+1]);return 'rgb('+a.map((v,k)=>Math.round(v+(b[k]-v)*f)).join(',')+')';}
-function stateFor(s){if(s.state)return s.state;const t=s.type.toLowerCase();return t.includes('indica')?'calm':t.includes('sativa')?'energy':'balance';}
+function stateFor(s){if(s.state)return s.state;if(!s.type)return null;const t=s.type.toLowerCase();return t.includes('indica')?'calm':t.includes('sativa')?'energy':'balance';}
 function gradCss(g){return 'linear-gradient(90deg,'+g.map((c,i)=>c+' '+Math.round(i/(g.length-1)*100)+'%').join(',')+')';}
 
 const vid=document.getElementById('realVid'),paneReal=document.getElementById('paneReal'),pane3d=document.getElementById('pane3d'),hint=document.getElementById('hint');
 let active3d=true;
 function pickSlug(){return CUR;}
 function render(){
-  const slug=pickSlug(),s=STRAINS[slug],stKey=stateFor(s),st=STATES[stKey],g=s.grad;
+  const slug=pickSlug(),s=STRAINS[slug],stKey=stateFor(s),g=s.grad;
+  // A strain with no type/state yet shows a 'coming soon' profile instead of a guessed spectrum spot.
+  const st=stKey?STATES[stKey]:{name:'Profile Coming Soon',tag:'',pos:2};
   const c1=g[0],c2=g[Math.floor((g.length-1)/2)],c3=g[g.length-1],root=document.documentElement.style;
   root.setProperty('--c1',c1);root.setProperty('--c2',c2);root.setProperty('--c3',c3);root.setProperty('--grad',gradCss(g));
   document.querySelectorAll('.st1').forEach(x=>x.setAttribute('stop-color',c1));document.querySelectorAll('.st2').forEach(x=>x.setAttribute('stop-color',c2));document.querySelectorAll('.st3').forEach(x=>x.setAttribute('stop-color',c3));
@@ -30,7 +32,8 @@ function render(){
   set('name',s.name);set('sub','Exotic Flower');
   {const nm=document.querySelector('.name'),w=document.querySelector('.bag').clientWidth-40,lw=Math.max(...s.name.split(' ').map(x=>x.length));let fs=Math.min(67,Math.floor(w/(lw*0.5)));nm.style.fontSize=fs+'px';nm.style.whiteSpace='normal';
    const fit=()=>{let f=fs;nm.style.fontSize=f+'px';const words=s.name.split(' ');const probe=document.createElement('span');probe.style.cssText='position:absolute;visibility:hidden;white-space:nowrap;font:inherit;letter-spacing:inherit';nm.appendChild(probe);
-     const widest=()=>Math.max(...words.map(x=>{probe.textContent=x;return probe.offsetWidth;}));while(f>28&&widest()>nm.clientWidth){f-=2;nm.style.fontSize=f+'px';}probe.remove();};fit();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);}set('stateName',st.name);set('stateTag',st.tag);set('type',s.type);
+     const widest=()=>Math.max(...words.map(x=>{probe.textContent=x;return probe.offsetWidth;}));while(f>28&&widest()>nm.clientWidth){f-=2;nm.style.fontSize=f+'px';}probe.remove();};fit();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);}set('stateName',st.name);set('stateTag',st.tag);set('type',s.type||'');
+  document.querySelectorAll('[data-f="type"]').forEach(el=>el.hidden=!s.type);document.querySelectorAll('[data-f="stateTag"]').forEach(el=>el.hidden=!st.tag);
   set('genetics',s.genetics||'');show('genetics',!!s.genetics);
   const lines=(k,a)=>document.querySelectorAll('[data-f="'+k+'"]').forEach(el=>{el.innerHTML='';(a||[]).forEach(x=>{const d=document.createElement('span');d.className='ln';d.textContent=x;el.appendChild(d);});});
   lines('flavor',s.flavor);lines('aroma',s.aroma);show('flavor',has(s.flavor));show('aroma',has(s.aroma));
@@ -47,8 +50,8 @@ function render(){
   const sr=document.querySelector('[data-block="story"] .mini-rule');if(sr)sr.hidden=!(has(s.aroma)||has(s.effects)||has(s.terpenes));
   
   document.querySelectorAll('.node').forEach((n,i)=>{n.classList.toggle('on',n.dataset.s===stKey);n.style.setProperty('--c',gradAt(g,i/4));});
-  document.getElementById('trackDot').style.setProperty('--dot',gradAt(g,st.pos/4));
-  document.querySelector('[data-f="stateIcon"]').innerHTML=document.querySelector('.node[data-s="'+stKey+'"] .ring').innerHTML.replace('stroke="currentColor"','stroke="url(#gh)"');
+  document.getElementById('trackDot').style.setProperty('--dot',gradAt(g,st.pos/4));document.getElementById('trackDot').hidden=!stKey;
+  document.querySelector('[data-f="stateIcon"]').innerHTML=stKey?document.querySelector('.node[data-s="'+stKey+'"] .ring').innerHTML.replace('stroke="currentColor"','stroke="url(#gh)"'):'';
   document.getElementById('trackDot').style.left=(10+st.pos*20)+'%';
   document.title=s.name+' — Frequency Farms';
   const hasVid=!!s.video;document.getElementById('viewToggle').hidden=!hasVid;
